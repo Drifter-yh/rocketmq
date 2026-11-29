@@ -20,6 +20,7 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.apache.rocketmq.client.exception.MQBrokerException;
 import org.apache.rocketmq.client.exception.MQClientException;
+import org.apache.rocketmq.common.message.MessageAccessor;
 import org.apache.rocketmq.common.message.MessageConst;
 import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.remoting.exception.RemotingException;
@@ -101,6 +102,19 @@ public class ProcessQueueTest {
         pq.putMessage(Lists.list(message5));
 
         assertThat(pq.removeMessage(Lists.list(message10, message5))).isEqualTo(11L);
+    }
+
+    @Test
+    public void testMsgAccCntWithOutOfOrderQueueOffsets() {
+        ProcessQueue pq = new ProcessQueue();
+        final MessageExt message10 = createMessage(10L);
+        final MessageExt message5 = createMessage(5L);
+        MessageAccessor.putProperty(message10, MessageConst.PROPERTY_MAX_OFFSET, "20");
+        MessageAccessor.putProperty(message5, MessageConst.PROPERTY_MAX_OFFSET, "20");
+
+        pq.putMessage(Lists.list(message10, message5));
+
+        assertThat(pq.getMsgAccCnt()).isEqualTo(10L);
     }
 
     @Test

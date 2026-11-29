@@ -151,7 +151,7 @@ public class ProcessQueue {
                     MessageExt messageExt = msgs.get(msgs.size() - 1);
                     String property = messageExt.getProperty(MessageConst.PROPERTY_MAX_OFFSET);
                     if (property != null) {
-                        long accTotal = Long.parseLong(property) - messageExt.getQueueOffset();
+                        long accTotal = Long.parseLong(property) - this.queueOffsetMax;
                         if (accTotal > 0) {
                             this.msgAccCnt = accTotal;
                         }
